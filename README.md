@@ -4,6 +4,12 @@
 click the button that matches your problem. Works on Linux (`.deb`) and Windows
 (`.exe`) — both are built automatically on every release by GitHub Actions.
 
+## Install
+
+Grab the latest `.deb` (Linux) or `.exe` (Windows) from
+[Releases → latest](https://github.com/R316N-BD/iphone-toolbox/releases/latest)
+— both are built automatically on every tagged release.
+
 ## What it does (v1)
 
 | Button | What happens |

@@ -5,7 +5,8 @@
 # /opt/ios-pwn-kit when present, else falls back to ~/.local.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-VERSION=$(git describe --tags 2>/dev/null | sed 's/^v//' || echo 0.2.0)
+# Version single-sourcing: the VERSION file drives deb filename + control Version.
+if [ -f VERSION ]; then VERSION=$(cat VERSION); else VERSION=$(git describe --tags 2>/dev/null | sed 's/^v//' || echo 1.0.22); fi
 STAGE=packaging/deb
 PKG=usr/lib/iphone-toolbox
 
