@@ -40,6 +40,15 @@ packaging/  deb control files, exe build spec
 Under active development. v1 targets: probe, trust, activation, IPSW
 download/verify, SHSH save, watcher. Extraction/RE tooling ships in v2.
 
+## Assets
+
+- `assets/aprequests/` — 149 pre-built activation/TSS request templates
+  (116 `ApRequest` + 33 `BbRequest`, `libauthinstall` format, placeholder ECID)
+  covering ~58 legacy devices on iOS 4.1–9.3.5. Used by the legacy blob-save
+  and activation-replay paths.
+- `docs/ipswd-api-swagger.json` — the `ipswd` REST API spec (blacktop/ipsw
+  daemon) kept as the reference for the v2 IPSW backend.
+
 ## Credits
 
 Built on libimobiledevice, pymobiledevice3, blacktop/ipsw, tr4mpass research,
