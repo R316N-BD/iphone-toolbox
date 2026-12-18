@@ -1,0 +1,46 @@
+# iphone-toolbox
+
+**One app that fixes iPhones and iPads for normal people.** Plug the device in,
+click the button that matches your problem. Works on Linux (`.deb`) and Windows
+(`.exe`) — both are built automatically on every release by GitHub Actions.
+
+## What it does (v1)
+
+| Button | What happens |
+|---|---|
+| **Check my device** | Reads the device over USB and answers in plain language: which mode (normal / recovery / DFU), locked or unlocked, activated or not, trusted or not — and what to do next |
+| **Trust this computer** | Pairs the device and walks the user through the "Trust" tap (with blind-tap instructions if the screen is broken) |
+| **Fix activation** | Diagnoses why a device shows "activation required", runs the activation flow against Apple's servers, and archives the activation record for safekeeping |
+| **Download firmware** | Pulls the right signed IPSW from Apple's CDN for the attached device, verifies its hash |
+| **Save SHSH blobs** | Saves signing tickets while Apple still signs the firmware |
+| **Stay on with lid closed / watch mode** | Device watcher: fires pipelines automatically (legacy devices) |
+
+Legacy devices (A4–A11) additionally get the full offline pipeline: checkm8 →
+SSH ramdisk → keybag → offline passcode crack.
+
+## Architecture
+
+```
+toolbox/
+  core/     device probe + triage, trust, activation, usb modes, ipsw, blobs
+  gui/      local web UI (localhost:8437, opens in the browser on launch)
+packaging/  deb control files, exe build spec
+.github/    CI: tagged release -> .deb (linux) + .exe (windows runner)
+```
+
+- **Backend:** Python 3 (stdlib-first, `pymobiledevice3` for device services).
+  The activation engine is `acth` (developed and hardware-tested in
+  `~/Downloads/ios-kit/acth`); USB mode reading is `usb_diagnostics` (same tree).
+- **GUI:** local web app, no server exposed beyond localhost, auto-opens browser.
+- **Packaging:** `dpkg-deb` for the `.deb`; PyInstaller one-file for the `.exe`
+  (built on a Windows runner so no Windows machine is needed).
+
+## Status
+
+Under active development. v1 targets: probe, trust, activation, IPSW
+download/verify, SHSH save, watcher. Extraction/RE tooling ships in v2.
+
+## Credits
+
+Built on libimobiledevice, pymobiledevice3, blacktop/ipsw, tr4mpass research,
+LukeZGD/Legacy-iOS-Kit, and the apfs-fuse LZBITMAP decoder.
