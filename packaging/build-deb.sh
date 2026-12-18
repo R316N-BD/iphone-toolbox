@@ -1,31 +1,58 @@
 #!/usr/bin/env bash
-# Build the .deb for iphone-toolbox. Requires: dpkg-deb, python3.
+# build-deb.sh — assemble the FAT deb for iphone-toolbox.
+# Bundles the libimobiledevice/irecovery/usbmuxd binaries + shared libs so the
+# only dependency left is python3. Reuses the prebuilt tree from
+# /opt/ios-pwn-kit when present, else falls back to ~/.local.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-VERSION=$(git describe --tags 2>/dev/null || echo 0.1.0)
-VER="${VERSION#v}"
+VERSION=$(git describe --tags 2>/dev/null | sed 's/^v//' || echo 0.2.0)
 STAGE=packaging/deb
-rm -rf "$STAGE/usr/lib/iphone-toolbox"
-mkdir -p "$STAGE/usr/lib/iphone-toolbox" "$STAGE/usr/bin"
-cp -r toolbox "$STAGE/usr/lib/iphone-toolbox/toolbox"
-cp requirements.txt "$STAGE/usr/lib/iphone-toolbox/" 2>/dev/null || true
+PKG=usr/lib/iphone-toolbox
+
+rm -rf "$STAGE/$PKG/bin" "$STAGE/$PKG/lib"
+mkdir -p "$STAGE/$PKG/bin" "$STAGE/$PKG/lib" "$STAGE/usr/bin" dist
+
+# --- vendor device binaries + shared libs ---
+if [ -d /opt/ios-pwn-kit/bin ] && [ -d /opt/ios-pwn-kit/lib ]; then
+    cp -a /opt/ios-pwn-kit/bin/. "$STAGE/$PKG/bin/"
+    cp -a /opt/ios-pwn-kit/lib/. "$STAGE/$PKG/lib/"
+else
+    cp -a "$HOME"/.local/bin/idevice* "$STAGE/$PKG/bin/" 2>/dev/null || true
+    cp -a "$HOME"/.local/bin/irecovery "$STAGE/$PKG/bin/" 2>/dev/null || true
+    cp -a "$HOME"/.local/lib/*.so* "$STAGE/$PKG/lib/" 2>/dev/null || true
+fi
+[ -n "$(ls -A "$STAGE/$PKG/bin" 2>/dev/null)" ] || { echo "WARNING: no device binaries found — deb will need libimobiledevice installed"; }
+
+# --- ship the toolbox code ---
+rm -rf "$STAGE/$PKG/toolbox"
+cp -r toolbox "$STAGE/$PKG/toolbox"
+cp requirements.txt "$STAGE/$PKG/" 2>/dev/null || true
+
+# --- launcher: prefer vendored binaries/libs ---
 cat > "$STAGE/usr/bin/iphone-toolbox" <<LAUNCH
 #!/bin/sh
-exec python3 /usr/lib/iphone-toolbox/toolbox/gui_server.py "\$@"
+PKGDIR=/usr/lib/iphone-toolbox
+export LD_LIBRARY_PATH="\$PKGDIR/lib\${LD_LIBRARY_PATH:+:\$LD_LIBRARY_PATH}"
+export PATH="\$PKGDIR/bin:\$PATH"
+exec python3 "\$PKGDIR/toolbox/gui_server.py" "\$@"
 LAUNCH
 chmod +x "$STAGE/usr/bin/iphone-toolbox"
+
+# --- control: single dependency ---
 cat > "$STAGE/DEBIAN/control" <<CTRL
 Package: iphone-toolbox
-Version: $VER
+Version: $VERSION
 Section: utils
 Priority: optional
-Architecture: all
-Depends: python3, usbmuxd
-Maintainer: R316N-BD <r316n-bd@users.noreply.github.com>
+Architecture: amd64
+Depends: python3
+Maintainer: R316N-BD <29131556+R316N-BD@users.noreply.github.com>
 Description: Simple app to check, trust, activate and rescue iPhones and iPads
  Plug in an iPhone or iPad and use big plain-language buttons to check the
  device, trust this computer, fix activation, download firmware and more.
+ FAT build: libimobiledevice/irecovery/usbmuxd binaries and libraries are
+ bundled — only python3 is required.
 CTRL
-mkdir -p dist
-dpkg-deb --build --root-owner-group "$STAGE" "dist/iphone-toolbox_${VER}_all.deb"
-echo "built: dist/iphone-toolbox_${VER}_all.deb"
+
+dpkg-deb --build --root-owner-group "$STAGE" "dist/iphone-toolbox_${VERSION}_amd64.deb"
+echo "built: dist/iphone-toolbox_${VERSION}_amd64.deb"

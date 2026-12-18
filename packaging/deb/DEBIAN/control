@@ -1,0 +1,12 @@
+Package: iphone-toolbox
+Version: 0.2.0
+Section: utils
+Priority: optional
+Architecture: amd64
+Depends: python3
+Maintainer: R316N-BD <29131556+R316N-BD@users.noreply.github.com>
+Description: Simple app to check, trust, activate and rescue iPhones and iPads
+ Plug in an iPhone or iPad and use big plain-language buttons to check the
+ device, trust this computer, fix activation, download firmware and more.
+ FAT build: libimobiledevice/irecovery/usbmuxd binaries and libraries are
+ bundled — only python3 is required.
