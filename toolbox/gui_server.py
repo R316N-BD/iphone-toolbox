@@ -36,6 +36,7 @@ small{color:GrayText}
 <button data-act="pair">🤝 Trust this computer</button>
 <button data-act="activate">🔑 Fix activation</button>
 <button data-act="capture">💾 Archive activation record</button>
+<button data-act="jb">🔓 Jailbreak</button>
 </div>
 <div id="out">Ready.</div>
 <script>
@@ -83,6 +84,8 @@ class Handler(BaseHTTPRequestHandler):
                 text = run_core("usbmodes.py", [])
             elif action == "pair":
                 text = run_core("acth.py", ["pair"]) if _has_sub("pair") else _pair()
+            elif action == "jb":
+                text = run_core("jb.py", [])
             elif action == "capture":
                 text = run_core("acth.py", ["capture"]) if _has_sub("capture") else "(capture: run acth capture)"
             elif action == "activate":
