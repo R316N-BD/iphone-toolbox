@@ -4,20 +4,32 @@ Verified empirically on 2026-12-19 against an iPad 10th gen (iPad13,19, A14) run
 iOS 27.3 final (24C69), from a Linux host with libimobiledevice 1.4.0 and
 pymobiledevice3 11.x. The device was paired and trusted.
 
-## Finding
+## Finding (refined after further testing)
 
 On iOS 27.3, the lockdown `com.apple.mobile.house_arrest` service refuses
-`VendContainer` and `VendDocuments` for apps that do **not** declare
-`UIFileSharingEnabled` in their `Info.plist`, returning
-`InstallationLookupFailed`:
+`VendContainer` and `VendDocuments` for **App Store / production-signed apps**,
+returning `InstallationLookupFailed`. Container access requires the target app
+to be **developer-signed (`get-task-allow`)** — e.g. installed via Xcode or a
+development profile from the same host.
 
-* System apps (Settings `com.apple.Preferences`, Photos `com.apple.mobileslideshow`,
-  FaceTime `com.apple.facetime`) — refused, both vend commands.
-* App Store apps that don't declare the key (e.g. `com.everydollar.EveryDollar`) — refused.
-* Any app that declares the key — works, both vend commands. Verified with
-  FilzaSlop v1.2.0 (`app.corn9606.pomegranate7174`), which declares
-  `UIFileSharingEnabled = true` in its Info.plist: container vended, listed,
-  and a real file pulled out (`Library/Preferences/...`, 7,055 bytes).
+Verified set on 24C69 (343 apps enumerated via installation_proxy):
+
+* `Settings`, `Photos`, `FaceTime`, `EveryDollar` — refused (both vend commands).
+* Obsidian, Acrobat, Beem, kDrive, JBL Headphones — **declare
+  `UIFileSharingEnabled`** (confirmed via `ifuse --list-apps`) **and are still
+  refused** → the plist key alone is *not* sufficient for VendContainer.
+* FilzaSlop v1.2.0 (`app.corn9606.pomegranate7174`), development-signed on this
+  host — container vended, listed, file pulled (7,055-byte preferences plist).
+
+This matches long-standing behavior: libimobiledevice issue #193 (iOS 8.3 era)
+already noted "VendContainer works for Xcode-pushed apps, disabled for
+purchased apps", and the ifuse `--list-apps` switch (2016) exists to enumerate
+the `UIFileSharingEnabled` set for the Documents view. `opendevice` documents
+the iOS 27 form: container access = developer-signed apps (`get-task-allow`);
+`UIFileSharingEnabled` additionally gates the Documents view.
+
+Fallback for every other app: the backup service (`mobilebackup2`) reads all
+containers with system privileges and is not subject to the gate.
 
 afcclient 1.4.0 reproduces this with its built-in error text:
 
