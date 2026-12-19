@@ -41,19 +41,20 @@ unzip -j -p "$IPSW" BuildManifest.plist > "$DEVDIR/BuildManifest.plist" 2>/dev/n
   unzip -l "$IPSW" | grep -oE '[^ ]+BuildManifest\.plist' | head -1 | xargs -I{} unzip -j -p "$IPSW" {} > "$DEVDIR/BuildManifest.plist"
 
 log "== 2/6 restore ramdisks (IM4P rdsk -> raw APFS)"
-for m in $(unzip -l "$IPSW" | grep -oE '[0-9]+ +[0-9-]+ [0-9:]+ +([0-9]{3}-[0-9]{3}-[0-9]{3}\.dmg)' | awk '{print $NF}' | sort -u); do
+for m in $(unzip -l "$IPSW" | awk 'NF==4 && $4 ~ /^[0-9]+-[0-9]+-[0-9]+\.dmg$/ {print $4}' | sort -u); do
     unzip -j -p "$IPSW" "$m" > "$DEVDIR/ramdisk/$m"
-    if grep -q "IM4P" "$DEVDIR/ramdisk/$m" 2>/dev/null; then
+    if head -c32 "$DEVDIR/ramdisk/$m" | grep -q "IM4P"; then
         "$IPSW_BIN" img4 im4p extract -o "$DEVDIR/ramdisk/${m%.dmg}-raw.dmg" "$DEVDIR/ramdisk/$m" >/dev/null 2>&1 || true
     fi
 done
 ls -lh "$DEVDIR/ramdisk/" | tee -a "$LOG" || true
 
 log "== 3/6 AEA cryptexes: stage + key + decrypt"
-AEA_LIST=$(unzip -l "$IPSW" | grep -oE '[^ ]+\.dmg\.aea' | sort -u || true)
+AEA_LIST=$(unzip -l "$IPSW" | grep -oE '[^ ]+\.dmg\.aea' | tr -d '\r' | sort -u || true)
 for m in $AEA_LIST; do
     name=$(basename "$m")
     [ -f "$T/$name" ] || unzip -j -p "$IPSW" "$m" > "$T/$name"
+    if [ -f "$T/${name%.aea}.dmg" ]; then log "  $name already decrypted"; continue; fi
     KEY=$("$IPSW_BIN" fw aea -k "$T/$name")
     log "  $name key=$KEY"
     "$IPSW_BIN" fw aea -b "$KEY" -o "$T/" "$T/$name"
