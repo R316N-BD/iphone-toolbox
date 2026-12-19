@@ -37,6 +37,7 @@ python3 toolbox/gui_server.py        # opens http://127.0.0.1:8437 in your brows
 | **Trust this computer** | ✅ working | Pairs the device; tells you when to unlock and tap "Trust" (with blind-tap instructions if the screen is broken) |
 | **Fix activation** | ✅ working | 5-verdict triage of the activation state, live activation flow against Apple's servers, per-device verdicts (including the 9900-IMEI baseband case and the iOS 26.2+ SEP wall) |
 | **Archive activation record** | ✅ working | Saves the activation record + baseband ticket with signature verification, per-device, for future restore or replay |
+| **Jailbreak** | ✅ working (router) | Chip-aware routing across the whole arsenal: A5 → checkm8a5 pipeline, A5R2/A5X → ipwndfu (LukeZGD py3 fork), A6 → socket.ipa/h3lix, A7–A11 → palera1n / pwned DFU + Legacy-iOS-Kit, A12/A13 → usbliter8, A14+ on 27.x → hotd0g sandbox escape + patchfinder-ready assets |
 | **Download firmware** | 🔜 v1.1 | Pulls the right signed IPSW from Apple's CDN for the attached device, verifies its hash |
 | **Save SHSH blobs** | 🔜 v1.1 | Saves signing tickets while Apple still signs the firmware (per-device templates for iOS 4.1–9.3.5 included) |
 | **Watch mode** | 🔜 v1.2 | Background watcher: auto-identifies, auto-backs-up, auto-fires pipelines for legacy devices |
