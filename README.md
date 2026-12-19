@@ -4,6 +4,14 @@
 click the button that matches your problem. Works on Linux (`.deb`) and Windows
 (`.exe`) — both are built automatically on every release by GitHub Actions.
 
+## Supported versions
+
+Works with iOS/iPadOS **4.1 through 27.3** — the full matrix (feature × version,
+with evidence levels) is in [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md).
+Short version: check/pair/trust/activate/download works on everything; the
+offline passcode crack works on **A5–A11 chips at any iOS version** (checkm8 is
+unpatchable); record replay stops at iOS 26.2 (SEP nonce wall).
+
 ## Install
 
 Grab the latest `.deb` (Linux) or `.exe` (Windows) from
