@@ -68,7 +68,40 @@ Hexacon presentation).
 
 ## Diff results (27.2.1 24B156 vs 27.3 24C69, iPhone14,7)
 
-(to be filled by the kernel diff pass)
+Run: `ipsw diff --allow-list __TEXT.__text` (ipsw v3.1.763 standalone). Report:
+`~/Downloads/extract_27.3/kernel-diff-2721-273/` (regenerable via `scripts/extract-ipsw.sh --diff`).
+
+**Build-level kernel diff (verified):**
+
+| Component | 27.2.1 | 27.3 | Delta |
+|---|---|---|---|
+| com.apple.kernel (xnu) | xnu-13432.42.3, 20,903 fns | xnu-13432.62.1, 20,965 fns | **+62 functions** |
+| AppleMobileFileIntegrity | 1171.40.9, 917 fns | 1171.60.2, 921 fns | +4 |
+| AppleFirmwareKit | 743.40.4, 2,640 fns | 743.60.4, 2,634 fns | -6 |
+| ExclavesAudioKext | 410.2.0 | 420.4.0 | -1 |
+| kexts total | 264 | 264 | 0 added/removed, **33 updated** |
+
+33 updated kexts include: **AppleMobileFileIntegrity**, **AppleSEPKeyStore**,
+AppleSEPManager, AppleSEPCredentialManager, AppleFirmwareKit, ExclavesAudioKext,
+apfs, IOSkywalkFamily, IOGPUFamily — the security-relevant cluster.
+
+**The 27.3 kernel-side patch list (Apple SA-150141 JSON, authoritative):**
+
+- Kernel (9): CVE-2026-132537 (Meta Red Team X), 145403, 132463, 132534,
+  132460 (STAR Labs), 113926 (Team PAC/xia0o0o0o), 132439, 132416, 132409
+  (Trail of Bits)
+- Logging: CVE-2026-132508 (Stefan Esser, Calif) — race → kernel memory read
+- Secure Exclaves: CVE-2026-145396 (Stefan Esser, Calif — the memprot bypass),
+  CVE-2026-145402 + 145421 (Apple)
+
+This list is the exact patch surface: a 27.3 bypass must be built from bugs
+NOT on it, or from the hotd0g-class sandbox primitive (still unpatched).
+
+**Tooling notes:** per-function name diff needs a KDK/symbol DB (the caches'
+own `kernel symbolsets` export only KPI symbols — 6,210). Fuse mounts are
+blocked in the agent's systemd scope (NoNewPrivileges) — apfs-fuse was built
+from source anyway (`~/.local/bin/apfs-fuse`, libfuse3 3.16.2 self-built) and
+works where a mount-capable session runs it.
 
 ## Watch status
 
