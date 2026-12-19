@@ -18,9 +18,19 @@ if [ -d /opt/ios-pwn-kit/bin ] && [ -d /opt/ios-pwn-kit/lib ]; then
     cp -a /opt/ios-pwn-kit/bin/. "$STAGE/$PKG/bin/"
     cp -a /opt/ios-pwn-kit/lib/. "$STAGE/$PKG/lib/"
 else
-    cp -a "$HOME"/.local/bin/idevice* "$STAGE/$PKG/bin/" 2>/dev/null || true
-    cp -a "$HOME"/.local/bin/irecovery "$STAGE/$PKG/bin/" 2>/dev/null || true
-    cp -a "$HOME"/.local/lib/*.so* "$STAGE/$PKG/lib/" 2>/dev/null || true
+    # CI/no-fat-tree path: vendor from the local system (workflow installs these)
+    for src in "$HOME"/.local/bin /usr/bin /usr/sbin; do
+        cp -a "$src"/idevice* "$STAGE/$PKG/bin/" 2>/dev/null || true
+        cp -a "$src"/irecovery "$STAGE/$PKG/bin/" 2>/dev/null || true
+        cp -a "$src"/usbmuxd "$STAGE/$PKG/bin/" 2>/dev/null || true
+    done
+    for src in "$HOME"/.local/lib /usr/lib/x86_64-linux-gnu; do
+        cp -a "$src"/libimobiledevice* "$STAGE/$PKG/lib/" 2>/dev/null || true
+        cp -a "$src"/libusbmuxd* "$STAGE/$PKG/lib/" 2>/dev/null || true
+        cp -a "$src"/libirecovery* "$STAGE/$PKG/lib/" 2>/dev/null || true
+        cp -a "$src"/libplist* "$STAGE/$PKG/lib/" 2>/dev/null || true
+        cp -a "$src"/libusb* "$STAGE/$PKG/lib/" 2>/dev/null || true
+    done
 fi
 [ -n "$(ls -A "$STAGE/$PKG/bin" 2>/dev/null)" ] || { echo "WARNING: no device binaries found — deb will need libimobiledevice installed"; }
 
