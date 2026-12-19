@@ -2,3 +2,5 @@ dist/
 *.deb
 packaging/deb/usr/
 packaging/deb/DEBIAN/
+__pycache__/
+*.pyc
