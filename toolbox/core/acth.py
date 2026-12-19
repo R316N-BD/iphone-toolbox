@@ -1983,7 +1983,7 @@ def cmd_selftest(args) -> int:
     # StartSession, and a session opened before pairing needs a fresh connection.
     def t_partial_getvalue():
         FULL = {"ProductType": "iPad13,19", "ProductVersion": "27.3", "BuildVersion": "24C69",
-                "ActivationState": "Activated", "BrickState": False, "SerialNumber": "MP6LQWPN4T",
+                "ActivationState": "Activated", "BrickState": False, "SerialNumber": "C02X1A2BJKLM",
                 "UniqueDeviceID": "00000001-00001234ABCDEFFF", "BasebandStatus": "BBInfoAvailable",
                 "SIMStatus": "kCTSIMSupportSIMStatusReady", "PasswordProtected": True}
         PARTIAL = {k: FULL[k] for k in ("ProductType", "ProductVersion", "BuildVersion")}
