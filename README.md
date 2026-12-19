@@ -59,6 +59,8 @@ toolbox/
   gui_server.py   local web UI (127.0.0.1:8437, opens in the browser on launch)
   core/acth.py    activation engine: probe/triage, pair, activate, capture, replay, stitch
   core/usbmodes.py  USB mode reader: snapshot, udevadm/journal log parser, guide
+  core/backup_extract.py  iTunes-format backup browser: list/extract any app's
+                  container data (works where house_arrest is gated on iOS 27)
 packaging/        FAT .deb builder (vendored device binaries), .exe spec
 docs/             compatibility matrix, ipswd API reference, device guides
 assets/           149 legacy activation/TSS request templates (iOS 4.1–9.3.5)
