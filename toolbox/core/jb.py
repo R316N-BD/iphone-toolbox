@@ -147,7 +147,11 @@ def plan(facts, mode):
                 + ("" if unlocked else " - currently passcode-locked, unlock it first"),
                 "           (other-app container r/w only; not a kernel jailbreak)",
                 "assets:    27.3 kernelcache + SEP + dyld caches extracted (extract_27.3/) - patchfinder-ready",
-                "recon:     ios-kit/27.3-crack-recon.md"]
+                "recon:     ios-kit/27.3-crack-recon.md",
+                "watch:     Calif 'Chollima' - untethered demos on 27.0.1/27.1 + persistence into 27.2;",
+                "           release reportedly targeted AFTER 27.3 (several chain bugs patched in 27.3 -",
+                "           see Apple 150141: Esser CVE-2026-132508 + CVE-2026-145396 Secure Exclaves).",
+                "           When a PoC drops, this route gains a runner automatically."]
     elif not steps:
         out += ["next:     route not built yet for this chip - see assets/jb sources"]
     return "\n".join(out), (EXIT["PLAN"] if steps else EXIT["UNSUPPORTED"])
