@@ -108,3 +108,31 @@ works where a mount-capable session runs it.
 - `jb.py` 27.3 branch now prints the Chollima watch automatically.
 - Triggers to re-check: new Calif repo activity, Hexacon-class talks, X
   (@calif_io), Esser's channels.
+
+## Cross-reference addendum (2026-12-19, later same day)
+
+Cross-checking the 27.3 advisory (SA-150141) against Apple's 26.7.4 / macOS
+Tahoe 26.7.4 / macOS Golden Gate 27.3 advisories (updated 2026-12-16) shows the
+**same three Calif-credited CVEs patched across 26.7.4 as well**:
+
+- CVE-2026-132508 (Logging) — macOS description confirms: **"a race condition
+  was addressed with improved state handling"** → kernel memory read.
+- CVE-2026-145396 (Secure Exclaves) — macOS description confirms: **"an
+  attacker that has already achieved kernel code execution may be able to
+  bypass kernel memory protections"** → the post-kernel-exec SPTM-class
+  primitive. This phrasing makes the chain-role mapping explicit in Apple's
+  own words.
+- CVE-2026-145426 (AVEVideoEncoder) — OOB write → kernel memory write.
+
+Implication: the chain's ingredients were **live since 26.x**, not 27-only —
+which is consistent with Chollima's demos working across 27.0.1 and 27.1 and
+persisting through updates: the bugs predate iOS 27 and were only closed in
+27.2 (partial, per the 27.2b3 SPTM fix window) and 27.3 (kernel read/write
+surfaces).
+
+Also verified tonight (2026-12-19): hotd0g (lostfnm's 0-day sandbox escape,
+15.0–27.3) works on iPadOS 27.3 final on hardware (iPad13,19, A14) via
+WQFiles v0.9.74 — App Group OK, sandbox access tokens issued, ~2000 folders
+granted. The escape layer of the chain is reproducible on the newest firmware
+today; the kernel read/write and SPTM bypass layers remain the open frontier
+on 27.3 (all public krw CVEs are patched in 27.3).
