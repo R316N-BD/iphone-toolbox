@@ -16,43 +16,70 @@ unpatchable); record replay stops at iOS 26.2 (SEP nonce wall).
 
 Grab the latest `.deb` (Linux) or `.exe` (Windows) from
 [Releases → latest](https://github.com/R316N-BD/iphone-toolbox/releases/latest)
-— both are built automatically on every tagged release.
+— both are built automatically on every tagged release. The `.deb` is a FAT
+build: libimobiledevice / irecovery / usbmuxd binaries and libraries are
+bundled, so the only dependency is `python3`.
 
-## What it does (v1)
+Run from source instead:
 
-| Button | What happens |
-|---|---|
-| **Check my device** | Reads the device over USB and answers in plain language: which mode (normal / recovery / DFU), locked or unlocked, activated or not, trusted or not — and what to do next |
-| **Trust this computer** | Pairs the device and walks the user through the "Trust" tap (with blind-tap instructions if the screen is broken) |
-| **Fix activation** | Diagnoses why a device shows "activation required", runs the activation flow against Apple's servers, and archives the activation record for safekeeping |
-| **Download firmware** | Pulls the right signed IPSW from Apple's CDN for the attached device, verifies its hash |
-| **Save SHSH blobs** | Saves signing tickets while Apple still signs the firmware |
-| **Stay on with lid closed / watch mode** | Device watcher: fires pipelines automatically (legacy devices) |
+```bash
+git clone https://github.com/R316N-BD/iphone-toolbox.git
+cd iphone-toolbox
+python3 toolbox/gui_server.py        # opens http://127.0.0.1:8437 in your browser
+```
+
+## Features
+
+| Button | Status | What happens |
+|---|---|---|
+| **Check my device** | ✅ working | Reads the device over USB and answers in plain language: which mode (normal / recovery / DFU), locked or unlocked, activated or not, trusted or not — and exactly what to do next |
+| **USB mode** | ✅ working | Read-only USB-mode reader for the attached device, plus a log-file parser (`--from-log`) and a DFU/Recovery/lockout reference guide |
+| **Trust this computer** | ✅ working | Pairs the device; tells you when to unlock and tap "Trust" (with blind-tap instructions if the screen is broken) |
+| **Fix activation** | ✅ working | 5-verdict triage of the activation state, live activation flow against Apple's servers, per-device verdicts (including the 9900-IMEI baseband case and the iOS 26.2+ SEP wall) |
+| **Archive activation record** | ✅ working | Saves the activation record + baseband ticket with signature verification, per-device, for future restore or replay |
+| **Download firmware** | 🔜 v1.1 | Pulls the right signed IPSW from Apple's CDN for the attached device, verifies its hash |
+| **Save SHSH blobs** | 🔜 v1.1 | Saves signing tickets while Apple still signs the firmware (per-device templates for iOS 4.1–9.3.5 included) |
+| **Watch mode** | 🔜 v1.2 | Background watcher: auto-identifies, auto-backs-up, auto-fires pipelines for legacy devices |
 
 Legacy devices (A4–A11) additionally get the full offline pipeline: checkm8 →
 SSH ramdisk → keybag → offline passcode crack.
+
+## Privacy
+
+- The GUI runs on **127.0.0.1 only** — nothing is exposed to your network.
+- Nothing is sent anywhere except Apple's activation/firmware endpoints, and
+  only when you click a button that needs it.
+- No accounts, no telemetry, no logs uploaded.
 
 ## Architecture
 
 ```
 toolbox/
-  core/     device probe + triage, trust, activation, usb modes, ipsw, blobs
-  gui/      local web UI (localhost:8437, opens in the browser on launch)
-packaging/  deb control files, exe build spec
-.github/    CI: tagged release -> .deb (linux) + .exe (windows runner)
+  gui_server.py   local web UI (127.0.0.1:8437, opens in the browser on launch)
+  core/acth.py    activation engine: probe/triage, pair, activate, capture, replay, stitch
+  core/usbmodes.py  USB mode reader: snapshot, udevadm/journal log parser, guide
+packaging/        FAT .deb builder (vendored device binaries), .exe spec
+docs/             compatibility matrix, ipswd API reference, device guides
+assets/           149 legacy activation/TSS request templates (iOS 4.1–9.3.5)
 ```
 
-- **Backend:** Python 3 (stdlib-first, `pymobiledevice3` for device services).
-  The activation engine is `acth` (developed and hardware-tested in
-  `~/Downloads/ios-kit/acth`); USB mode reading is `usb_diagnostics` (same tree).
-- **GUI:** local web app, no server exposed beyond localhost, auto-opens browser.
-- **Packaging:** `dpkg-deb` for the `.deb`; PyInstaller one-file for the `.exe`
-  (built on a Windows runner so no Windows machine is needed).
+- **Backend:** Python 3, stdlib-first; `pymobiledevice3` as the secondary
+  device backend, libimobiledevice binaries bundled in the `.deb`.
+- **Versioning:** single-sourced from the `VERSION` file; the deb filename and
+  package metadata always match.
+- **Packaging:** `dpkg-deb` for the `.deb` (FAT: only `python3` required);
+  PyInstaller one-file `.exe` built on a Windows runner so no Windows machine
+  is needed.
 
 ## Status
 
-Under active development. v1 targets: probe, trust, activation, IPSW
-download/verify, SHSH save, watcher. Extraction/RE tooling ships in v2.
+- **Hardware-verified live (2026-12-18):** full probe/triage flow on an iPad
+  (iPadOS 27.3, 24C69) — pairing, protected-key reads, activation verdicts,
+  record archive with RSA/SHA-1 signature verification; 13/13 selftests.
+- **Release line:** `VERSION` = 1.0.22. First tagged release ships the
+  `.deb` + `.exe` via CI.
+- **Next:** IPSW download/verify button, SHSH blob save, restore-time
+  activation hook, watch mode (v1.x) — then the extraction/RE toolset (v2).
 
 ## Assets
 
@@ -62,6 +89,7 @@ download/verify, SHSH save, watcher. Extraction/RE tooling ships in v2.
   and activation-replay paths.
 - `docs/ipswd-api-swagger.json` — the `ipswd` REST API spec (blacktop/ipsw
   daemon) kept as the reference for the v2 IPSW backend.
+- `docs/COMPATIBILITY.md` — the full iOS-version support matrix.
 
 ## Credits
 
