@@ -1,3 +1,5 @@
 dist/
 *.deb
 .github/
+packaging/deb/usr/
+packaging/deb/DEBIAN/

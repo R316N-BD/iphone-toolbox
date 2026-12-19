@@ -1789,9 +1789,9 @@ def _fake_facts(**kw) -> dict:
         "ProductType": "iPhone4,1", "ProductVersion": "9.3.6", "BuildVersion": "13G37",
         "ActivationState": "Unactivated", "BrickState": True,
         "BasebandStatus": "BBRejectedTicket", "SIMStatus": "kCTSIMSupportSIMStatusNotInserted",
-        "InternationalMobileEquipmentIdentity": "990000885170706",
-        "MobileEquipmentIdentifier": "99000088517070",
-        "UniqueDeviceID": "7d1a87f20540b87c073f7931408bd93474641cb1",
+        "InternationalMobileEquipmentIdentity": "990000000000001",
+        "MobileEquipmentIdentifier": "99000000000000",
+        "UniqueDeviceID": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4",
         "SerialNumber": "C8PGWGX0DTC1",
     }
     base.update(kw)
@@ -1890,7 +1890,7 @@ def cmd_selftest(args) -> int:
 
     # 7. stitch tar
     def t_stitch():
-        rc = cmd_stitch(argparse.Namespace(record=str(rec_path), ecid="0000031BE011430E",
+        rc = cmd_stitch(argparse.Namespace(record=str(rec_path), ecid="000001020304050F",
                                            output=str(Path(tempfile.gettempdir()) / "acth-test.tar")))
         assert rc == 0
         with tarfile.open(Path(tempfile.gettempdir()) / "acth-test.tar") as tf:
@@ -1973,7 +1973,7 @@ def cmd_selftest(args) -> int:
         v = triage({"ProductType": "iPad13,19", "ProductVersion": "27.3"})
         assert v["verdict"] == "UNREADABLE" and v["exit"] == 20, v
         assert verdict_for_error("MuxError: no device attached (usbmuxd reports none)")["verdict"] == "NO_DEVICE"
-        e = verdict_for_error("LockdownError: no pair record for 00008101-001218523E9BA01E")
+        e = verdict_for_error("LockdownError: no pair record for 00000001-00001234ABCDEFFF")
         assert e["verdict"] == "UNREADABLE" and "pair" in e["next"], e
     check("unreadable / error classification", t_unreadable)
 
@@ -1984,7 +1984,7 @@ def cmd_selftest(args) -> int:
     def t_partial_getvalue():
         FULL = {"ProductType": "iPad13,19", "ProductVersion": "27.3", "BuildVersion": "24C69",
                 "ActivationState": "Activated", "BrickState": False, "SerialNumber": "MP6LQWPN4T",
-                "UniqueDeviceID": "00008101-001218523E9BA01E", "BasebandStatus": "BBInfoAvailable",
+                "UniqueDeviceID": "00000001-00001234ABCDEFFF", "BasebandStatus": "BBInfoAvailable",
                 "SIMStatus": "kCTSIMSupportSIMStatusReady", "PasswordProtected": True}
         PARTIAL = {k: FULL[k] for k in ("ProductType", "ProductVersion", "BuildVersion")}
         state = {"conns": 0}
@@ -2032,10 +2032,10 @@ def cmd_selftest(args) -> int:
         dev.debug = False
         dev.timeout = 2
         dev.mux = FakeMux()
-        dev.entry = {"DeviceID": 1, "SerialNumber": "00008101-001218523E9BA01E"}
+        dev.entry = {"DeviceID": 1, "SerialNumber": "00000001-00001234ABCDEFFF"}
         dev.device_id = 1
         dev._ld = None
-        dev.udid = "00008101-001218523E9BA01E"
+        dev.udid = "00000001-00001234ABCDEFFF"
         dev.pair = lambda: PairRecord({"HostID": "H", "SystemBUID": "B"}, Path("/dev/null"))
 
         facts = dev.facts()

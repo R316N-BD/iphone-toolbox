@@ -1,5 +1,0 @@
-#!/bin/sh
-PKGDIR=/usr/lib/iphone-toolbox
-export LD_LIBRARY_PATH="$PKGDIR/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-export PATH="$PKGDIR/bin:$PATH"
-exec python3 "$PKGDIR/toolbox/gui_server.py" "$@"
